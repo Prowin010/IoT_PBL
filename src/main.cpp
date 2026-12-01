@@ -2,6 +2,8 @@
 
 #define HELP_BUTTON 14
 
+int pressCount = 0;
+
 //buttonHelpFlag: raised (true) by the ISR when button help is pressed. [LAB 10]
 volatile bool buttonHelpFlag = false;
 
@@ -17,7 +19,7 @@ Callback buttonHelpCallback;   // what button A does
 void onHelpButtonPressed()
 {
   Serial.print("Help");   // print the text...
-
+  Serial.println();
 }
 
 void IRAM_ATTR helpbutton_ISR() {
@@ -30,6 +32,8 @@ void IRAM_ATTR helpbutton_ISR() {
 }
 
 void setup() {
+  Serial.begin(115200);
+  
   pinMode(HELP_BUTTON, INPUT_PULLUP);
 
   //Interrupt [8]
