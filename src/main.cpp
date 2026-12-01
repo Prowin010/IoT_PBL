@@ -32,9 +32,9 @@ Adafruit_SSD1306 display(
 );
 
 Adafruit_BMP280 bmp;                           // initialises the BMP280 sensor
-float temperature;                             // initialises the temperature variable
+float temperature;                             // initialises the temperature variable (lab7)
 
-//temperature reading
+//temperature reading (inspired from lab11)
 const int NUM_SAMPLES = 10;                            // number of readings to average
 float samples[NUM_SAMPLES];                           // array to store the readings
 int readIndex = 0;                                      // index of the current reading
@@ -57,7 +57,7 @@ float getAverageTemperature() {                         //average temperature va
 
 void readTemperature()
 {
-  float temperature = bmp.readTemperature(); // read the temperature in °C (from lab7)
+  temperature = bmp.readTemperature(); // read the temperature in °C (from lab7) (read the average in serial print -inspired from lab11)
   samples[readIndex] = temperature;     // stores the value at the current position in the array
   readIndex++;                          // moves to the next position
   if (readIndex >= NUM_SAMPLES)         // if we passed the last position (9)
@@ -71,7 +71,7 @@ void readTemperature()
   }
   averageTemperature = getAverageTemperature();             // calculate the new average
 
-  Serial.print("Temperature: ");          // print the new reading and the average (Lab 7, Part V)
+  Serial.print("Temperature: ");          // print the new reading and the average (Lab 7)
   Serial.print(temperature);
   Serial.println(" *C");
   Serial.print("Average of ");
@@ -82,7 +82,7 @@ void readTemperature()
 }
 
 
-void updateScreen()
+void updateScreen()                           //OLED-from lab8
 {
   display.clearDisplay();                     // erase everything
   display.setTextSize(1);                     // small text
@@ -126,7 +126,7 @@ void setup(){
 
   Wire.begin();                               // starts the I2C communication
 
-  if (bmp.begin(0x76)) {                      // starts to communicate with the BMP280 sensor at address 0x76_low
+  if (bmp.begin(0x76)) {                      // (lab7) starts to communicate with the BMP280 sensor at address 0x76_low
     Serial.println("BMP280 Found at 0x76");  
   } else if (bmp.begin(0x77)) {               // check if the BMP280 sensor is connected at address 0x77_high
     Serial.println("BMP280 Found at 0x77");   
@@ -141,7 +141,7 @@ void setup(){
 void loop(){
   
 
-  // Timer: read the BMP280 every 2 s (Lab 10, "Time Passed")
+  // Timer: read the BMP280 every 2 s (Lab 10)
   if (millis() - lastTempRead >= TempReadInterval)
   {
     lastTempRead = millis();              // remember when this reading happened
