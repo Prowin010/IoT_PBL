@@ -35,27 +35,93 @@ Adafruit_BMP280 bmp;                           // initialises the BMP280 sensor
 float temperature;                             // initialises the temperature variable
 
 //temperature reading
-const int NUM_READINGS = 10;                            // number of readings to average
-float readings[NUM_READINGS];                           // array to store the readings
+const int NUM_SAMPLES = 10;                            // number of readings to average
+float samples[NUM_SAMPLES];                           // array to store the readings
 int readIndex = 0;                                      // index of the current reading
 int sampleCount = 0;                                    // number of readings taken
 float averageTemperature = 0;                           // average temperature
 
-unsigned long lastTempread = 0;                          // last time of the BMP280 reading
+unsigned long lastTempRead = 0;                          // last time of the BMP280 reading
 unsigned long lastDisplayUpdate = 0;                     // last time of the OLED display update
 const unsigned long TempReadInterval = 2000;             // Reading the tempereature every 2 second
 const unsigned long DisplayUpdateInterval = 500;         // Updating the display every 500ms
 
 
-float getAverageTemperature() {
+float getAverageTemperature() {                         //average temperature value stored (lab 11)
   float sum = 0;
-  for (int i = 0; i < NUM_READINGS; i++) {
-    sum += readings[i];
+  for (int i = 0; i < NUM_SAMPLES; i++) {
+    sum += samples[i];
   }
-  return sum / NUM_READINGS;
+  return sum / NUM_SAMPLES;
 }
 
+void readTemperature()
+{
+  float temperature = bmp.readTemperature(); // read the temperature in °C (from lab7)
+  samples[readIndex] = temperature;     // stores the value at the current position in the array
+  readIndex++;                          // moves to the next position
+  if (readIndex >= NUM_SAMPLES)         // if we passed the last position (9)
+  {
+    readIndex = 0;                      // go back to the start: the oldest reading gets replaced
+  }
+
+  if (sampleCount < NUM_SAMPLES)          // 
+  {
+    sampleCount++;                        // count one more stored reading
+  }
+  averageTemperature = getAverageTemperature();             // calculate the new average
+
+  Serial.print("Temperature: ");          // print the new reading and the average (Lab 7, Part V)
+  Serial.print(temperature);
+  Serial.print(" C   Average of ");
+  Serial.print(sampleCount);
+  Serial.print(": ");
+  Serial.print(averageTemperature, 1);
+  Serial.println(" C");
+
+}
+
+void updateScreen()
+{
+  display.clearDisplay();                     // erase everything
+  display.setTextSize(1);                     // small text
+  display.setTextColor(SSD1306_WHITE);        // white text
+
+  display.setCursor(0, 0);                    // top-left corner
+  display.println("Study Room Station");      // title
+  display.drawLine(0, 10, 127, 10, SSD1306_WHITE); // line under the title (Lab 8, Part V)
+
+  display.setCursor(0, 16);                   // move below the line
+  display.print("Temp: ");
+  display.print(averageTemperature, 1);              // average temperature with 1 decimal
+  display.println(" C");
+
+  display.print("Readings: ");
+  display.print(sampleCount);                 // how many readings are in the average
+  display.println("/10");
+
+  display.display();                          // show everything on the screen (Lab 8)
+}
+
+
+
 void setup(){
+  Serial.begin(115200);                           // starts the serial communication at 115200 baud rate
+
+    // Shared SPI bus
+  pinMode(OLED_CS, OUTPUT);               // OLED chip select is an output
+  digitalWrite(OLED_CS, HIGH);            // OLED not selected
+
+
+  SPI.begin();                            // start SPI on GPIO 18 (SCK), 19 (MISO), 23 (MOSI) (Lab 9)
+
+  // OLED code (Lab 8)
+  display.begin(SSD1306_SWITCHCAPVCC);    // start the OLED
+  display.clearDisplay();                 // erase the screen
+  display.setTextSize(1);                 // small text
+  display.setTextColor(SSD1306_WHITE);    // white text
+  display.setCursor(0, 0);                // top-left corner
+  display.display();                      // show it
 
   Wire.begin();                               // starts the I2C communication
 
@@ -67,17 +133,8 @@ void setup(){
     Serial.println("BMP280  Not Found");
   }
 
-  display.begin(
-  SSD1306_SWITCHCAPVCC
-  );
-  // Clear Display
-  display.clearDisplay();
-  // Set Text Size
-  display.setTextSize(1);
-  // Set Text Color
-  display.setTextColor(SSD1306_WHITE);
-  // Update Display
-  display.display();
+  readTemperature();
+  lastTempRead = millis();                // start the 2 s timer now (Lab 10)
 }
 
 void loop(){
@@ -87,18 +144,17 @@ void loop(){
   Serial.println(" *C");
   delay(1000);
 
-  // Clear the display
-  display.clearDisplay();
-  // Move the cursor to the top-left corner
-  display.setCursor(0, 0);
-  // Display the label "Temp: "
-  display.print("Temp: ");
-  // Display the temperature value
-  display.print(temperature, 1);
-  // Display the temperature unit
-  display.println(" *C");
-  // Update the display
-  display.display();
-  // Wait one second
-  delay(100);
+  // Timer: read the BMP280 every 2 s (Lab 10, "Time Passed")
+  if (millis() - lastTempRead >= TempReadInterval)
+  {
+    lastTempRead = millis();              // remember when this reading happened
+    readTemperature();                    // read and update the average
+  }
+
+  // Timer: update the OLED every 500 ms
+  if (millis() - lastDisplayUpdate >= DisplayUpdateInterval)
+  {
+    lastDisplayUpdate = millis();          // remember when the screen was updated
+    updateScreen();                       // redraw the OLED
+  }
 }
