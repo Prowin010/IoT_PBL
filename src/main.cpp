@@ -77,5 +77,5 @@ void loop(){
   // Update the display
   display.display();
   // Wait one second
-  delay(1000);
+  delay(100);
 }
