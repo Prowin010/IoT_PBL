@@ -73,13 +73,14 @@ void readTemperature()
 
   Serial.print("Temperature: ");          // print the new reading and the average (Lab 7, Part V)
   Serial.print(temperature);
-  Serial.print(" C   Average of ");
+  Serial.println(" *C");
+  Serial.print("Average of ");
   Serial.print(sampleCount);
   Serial.print(": ");
   Serial.print(averageTemperature, 1);
   Serial.println(" C");
-
 }
+
 
 void updateScreen()
 {
@@ -138,11 +139,7 @@ void setup(){
 }
 
 void loop(){
-  temperature= bmp.readTemperature();       //Read temperature in degrees Celsius from the BMP280 sensor
-  Serial.print("Temperature: ");
-  Serial.print(temperature);
-  Serial.println(" *C");
-  delay(1000);
+  
 
   // Timer: read the BMP280 every 2 s (Lab 10, "Time Passed")
   if (millis() - lastTempRead >= TempReadInterval)
