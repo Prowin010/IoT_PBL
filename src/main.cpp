@@ -188,6 +188,18 @@ void IRAM_ATTR helpbutton_ISR() {
 void setup() {
   Serial.begin(115200);
   
+  //start the bus and reader [Lecture 7 RFID] 
+  SPI.begin(); 
+  rfid.PCD_Init();
+  delay(10);
+  rfid.PCD_DumpVersionToSerial(); //prints firmware version
+  Serial.println("Tap a card..."); 
+
+  //LED 
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+
+  //button needs to be input pullup because it is connected to ground when pressed. [LAB 10]
   pinMode(HELP_BUTTON, INPUT_PULLUP);
 
   //Interrupt [8]
