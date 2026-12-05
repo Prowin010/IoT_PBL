@@ -4,9 +4,9 @@
 
 //Pins
 #define HELP_BUTTON 14
-#define RFID_SS 5
-#define RFID_RST 27
-#define GREEN_LED 32
+#define RFID_SS 5 //chip select 
+#define RFID_RST 27 //reset 
+#define GREEN_LED 32 
 #define RED_LED 33
 
 MFRC522 rfid(RFID_SS, RFID_RST); //Object [Lecture 7 RFID]
@@ -18,6 +18,8 @@ unsigned long indicatorStart = 0; //When the red LED turned on.
 unsigned long indicatorTime = 0; //How long it should stay on. 
 bool  indicatorOn = false; //is the timer running right now. 
 
+String lastUID = ""; //last UID read from the card. [Lab 9]
+unsigned long lastScanTime = 0; 
 
 //Status byte [Lab 2]
 //This variable to store 8 bit status byte
@@ -41,8 +43,112 @@ Callback buttonHelpCallback;   // what button A does
 
 //Functions
 
+// getUID() turns the card's UID bytes into text, for example "4A 1F 9C 02" [Lab 9]
+String getUID()
+{
+  String uid = "";
+  for (byte i = 0; i < rfid.uid.size; i++)
+  {
+    if (rfid.uid.uidByte[i] < 0x10)
+    {
+      uid = uid + "0";
+    }
+    uid = uid + String(rfid.uid.uidByte[i], HEX);
+    if (i < rfid.uid.size - 1)
+    {
+      uid = uid + " ";
+    }
+  }
+  uid.toUpperCase();
+  return uid;
+}
 
+//Match the uid to the array and return true or false. [Lab 9]
+bool isAuthorized(String uid)
+{
+  for (int i = 0; i < numAuthorized; i++)
+  {
+    if (uid == authorizedUIDs[i])
+    {
+      return true;
+    }
+  }
+  return false;
+}
 
+//Start the Timer when card scanned that will determine duration of red LED.
+void startIndicatorTimer(unsigned long duration)
+{
+  indicatorStart = millis(); //time since start of esp32
+  indicatorTime = duration;
+  indicatorOn = true;
+}
+
+//print and turn on green led and set statusByte. [lab 9] event handler for authorized cards.
+void onAccessGranted()
+{
+  Serial.println("ACCESS GRANTED");
+
+  //Check in, if room is free.    
+  if(!(statusByte & occupiedMask)) //if not 1(if not occupied)
+  {
+    statusByte |= occupiedMask; // set occupied bit to 1.
+    digitalWrite(GREEN_LED, HIGH); //turn on green led
+    Serial.println("Check in"); //print check in
+  }
+
+  //Second tap to check out.
+  else
+  {
+    statusByte &= ~occupiedMask; //clear bit 0. 
+    digitalWrite(GREEN_LED, LOW); //turn off green led
+    Serial.println("Check out"); //print check out 
+  }
+}
+
+//Access denied [Lab 9]
+void onAccessDenied()
+{
+  Serial.println("ACCESS DENIED");
+  digitalWrite(RED_LED, HIGH);
+  startIndicatorTimer(1000);
+}
+
+//stop timer and turn off red LED. [Lab 9]
+void onTimerExpired()
+{
+  digitalWrite(RED_LED, LOW);
+  indicatorOn = false;
+  Serial.println("Ready");
+}
+
+//[lab 9]
+void onCardScanned(String uid)
+{
+  //ignore same card if tapped again within 2 seconds. [Lab 9]
+  //uid == lastUID, is it the same card. lastUID remembers last card UID
+  //millis() - lastScanTime < 2000, is it within 2 seconds of the last scan.
+  //millis() is the time now, lastScanTime is the time of the last scan. If the difference is less than 2000 ms, ignore it.
+  if (uid == lastUID && millis() - lastScanTime < 2000)
+  {
+    Serial.println("Repeat ignored");
+    return;
+  }
+  lastUID = uid; //store the last UID read from the card to compare in the next loop iteration.
+  lastScanTime = millis();
+
+  Serial.print("Card UID: ");
+  Serial.println(uid);
+
+  if (isAuthorized(uid) == true)
+  {
+    onAccessGranted();
+  }
+  else
+  {
+    onAccessDenied();
+  }
+}
 
 //[Lab 2]
 //Prints 8 bits
