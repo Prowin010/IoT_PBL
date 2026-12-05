@@ -9,7 +9,14 @@
 #define GREEN_LED 32
 #define RED_LED 33
 
-MFRC522 rfid(RFID_SS, RFID_RST); //Object
+MFRC522 rfid(RFID_SS, RFID_RST); //Object [Lecture 7 RFID]
+String authorizedUIDs[] = {"D0 6E 91 5F"};
+int numAuthorized = 1; //shows how many authorized UIDs are in the array
+
+//Indicator Timer [Lab 9 Part V]
+unsigned long indicatorStart = 0; //When the red LED turned on.
+unsigned long indicatorTime = 0; //How long it should stay on. 
+bool  indicatorOn = false; //is the timer running right now. 
 
 
 //Status byte [Lab 2]
@@ -31,6 +38,10 @@ volatile unsigned long lastInterrupt = 0;
 // A Callback is a variable that holds a function (no inputs, returns nothing). [LAB 10]
 typedef void (*Callback)();
 Callback buttonHelpCallback;   // what button A does
+
+//Functions
+
+
 
 
 //[Lab 2]
