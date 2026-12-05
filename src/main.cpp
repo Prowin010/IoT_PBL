@@ -12,7 +12,7 @@
 
 MFRC522 rfid(RFID_SS, RFID_RST); //Object [Lecture 7 RFID]
 String authorizedUIDs[] = {"D0 6E 91 5F"};
-int numAuthorized = 1; //shows how many authorized UIDs are in the array
+int numAuthorized = 2; //shows how many authorized UIDs are in the array
 
 //Indicator Timer [Lab 9 Part V]
 unsigned long indicatorStart = 0; //When the red LED turned on.
@@ -51,9 +51,26 @@ Callback buttonHelpCallback;   // what button A does
 const int chipSelect = 13;
 
 //SD file
-File logFile;
+File dataFile;
 
 //Functions
+
+//SD card, function to take the event and append to the file [Lab 5]
+void logEvent(String eventName, String uid)
+{
+  //Time since the startup to log the time of event
+  long eventTime = millis() / 1000; 
+
+  dataFile = SD.open("log.csv", FILE_WRITE); //open the log file and write
+  dataFile.print(eventTime); //print the time of event
+  dataFile.print(","); //comma separated
+  dataFile.print(eventName); //print event
+  dataFile.print(",");
+  dataFile.print(uid); //print uid 
+  dataFile.close(); //save changes and close file
+
+}
+
 
 // getUID() turns the card's UID bytes into text, for example "4A 1F 9C 02" [Lab 9]
 String getUID()
@@ -97,16 +114,17 @@ void startIndicatorTimer(unsigned long duration)
 }
 
 //print and turn on green led and set statusByte. [lab 9] event handler for authorized cards.
-void onAccessGranted()
+void onAccessGranted(String uid)
 {
   Serial.println("ACCESS GRANTED");
 
   //Check in, if room is free.    
   if(!(statusByte & occupiedMask)) //if not 1(if not occupied)
   {
-    statusByte |= occupiedMask; // set occupied bit to 1.
+    statusByte |= occupiedMask; //set occupied bit to 1.
     digitalWrite(GREEN_LED, HIGH); //turn on green led
     Serial.println("Check in"); //print check in
+    logEvent("Check in", uid); //enter these values in log file through logEvent function
   }
 
   //Second tap to check out.
@@ -115,6 +133,7 @@ void onAccessGranted()
     statusByte &= ~occupiedMask; //clear bit 0. 
     digitalWrite(GREEN_LED, LOW); //turn off green led
     Serial.println("Check out"); //print check out 
+    logEvent("Check out", uid); 
   }
 }
 
@@ -154,7 +173,7 @@ void onCardScanned(String uid)
 
   if (isAuthorized(uid) == true)
   {
-    onAccessGranted();
+    onAccessGranted(uid);
   }
   else
   {
@@ -185,6 +204,7 @@ void onHelpButtonPressed()
     statusByte |= helpMask; //set and store the help bit in statusByte. 
     helpStart = millis(); //start help timer
     Serial.println("Help requested");
+    logEvent("Help", "");
   }
 }
 
@@ -211,6 +231,30 @@ void setup() {
   //LED 
   pinMode(GREEN_LED, OUTPUT);
   pinMode(RED_LED, OUTPUT);
+
+  //SD [Lab 5]
+  Serial.begin(115200);
+  Serial.println("Initializing SD Card...");
+  if(SD.begin(chipSelect)) //starts communication with the SD card
+  {
+    Serial.println("SD Card Found");
+  }
+  else 
+  {
+    Serial.println("SD Card Not Found");
+  }
+
+  //starts a new csv file at startup
+  if(SD.exists("log.csv"))
+  {
+    SD.remove("log.csv");
+  }
+
+
+  dataFile = SD.open("log.csv", FILE_WRITE); //opens file for writing
+  dataFile.println("Time,Event,UID"); 
+  dataFile.close();//saves changes and closes file
+
 
   //button needs to be input pullup because it is connected to ground when pressed. [LAB 10]
   pinMode(HELP_BUTTON, INPUT_PULLUP);
