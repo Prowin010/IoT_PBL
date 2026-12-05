@@ -30,6 +30,10 @@ byte helpMask = 0b00000100; //bit 2 = help requested
 byte tooHotMask = 0b00000010; //bit 1 = too hot
 byte occupiedMask = 0b00000001; //bit 0 = occupied
 
+//Help timer, based off the RFID indicator timer
+unsigned long helpStart = 0; //initialize
+unsigned long helpTime = 10000; //10 seconds.
+
 //buttonHelpFlag: raised (true) by the ISR when button help is pressed. [LAB 10]
 volatile bool buttonHelpFlag = false;
 
@@ -171,6 +175,7 @@ void onHelpButtonPressed()
   if (!(statusByte & helpMask)) //& to check bit 2 if ON or OFF. 
   {
     statusByte |= helpMask; //set and store the help bit in statusByte. 
+    helpStart = millis(); //start help timer
     Serial.println("Help requested");
   }
 }
@@ -230,6 +235,14 @@ void loop()
   {
     onTimerExpired();
   }  
+
+  //Help timer, clearing help
+  //if help true and millis - when help started is greater than 10 sec, clear
+  if ((statusByte & helpMask) && millis() - helpStart >= helpTime)
+  {
+    statusByte &= ~helpMask; //clear bit 2 [Lab 3]
+    Serial.println(Help cleared);
+  }
 
 
 
