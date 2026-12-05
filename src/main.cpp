@@ -1,7 +1,16 @@
 #include <Arduino.h>
+#include <SPI.h>
+#include <MFRC522.h>
 
 //Pins
 #define HELP_BUTTON 14
+#define RFID_SS 5
+#define RFID_RST 27
+#define GREEN_LED 32
+#define RED_LED 33
+
+MFRC522 rfid(RFID_SS, RFID_RST); //Object
+
 
 //Status byte [Lab 2]
 //This variable to store 8 bit status byte
