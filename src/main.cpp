@@ -213,8 +213,26 @@ void setup() {
   buttonHelpCallback = onHelpButtonPressed;  
 }
 
-void loop() {
-  
+void loop() 
+{
+  //card detection [Lecture 7 RFID][Lab 9]
+  //true if card is near reader, Reads UID and gives true if it worked.
+  if (rfid.PICC_IsNewCardPresent() == true && rfid.PICC_ReadCardSerial() == true)
+  {
+    String uid = getUID();
+    onCardScanned(uid); //call function with the uid as parameter. 
+    rfid.PICC_HaltA(); //puts card to sleep
+    rfid.PCD_StopCrypto1(); //Ends the authenticated session
+  } 
+
+  //Timer for red LED [Lab 9]
+  if (indicatorOn == true && millis() - indicatorStart >= indicatorTime)
+  {
+    onTimerExpired();
+  }  
+
+
+
   // Button Help (interrupt) [LAB 10]
   // Flag pattern: did the ISR raise the flag?
   if (buttonHelpFlag == true)
