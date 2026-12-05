@@ -71,8 +71,8 @@ void setup() {
 
   // Callbacks [LAB 10]
   // Under // Callbacks: choose which function each event calls.
-  // No brackets here – you store the function, you do not run it.
-  buttonHelpCallback = onHelpButtonPressed;     // button A arms and disarms
+  // No brackets 
+  buttonHelpCallback = onHelpButtonPressed;  
 }
 
 void loop() {
@@ -86,5 +86,12 @@ void loop() {
     buttonHelpCallback();     // call the callback instead
   }
 
+  //[Lab 9] Like the repeat filter. LastUID = uid. So the next loop it can compare and ignore repeat.
+  if (statusByte != lastStatusByte) //if the status byte has changed, print it
+  {
+    Serial.print("Status: ");
+    printBinaryByte(statusByte);
+    lastStatusByte = statusByte; //store the new status byte for next comparison
+  }
 }
 
