@@ -61,7 +61,7 @@ void logEvent(String eventName, String uid)
   //Time since the startup to log the time of event
   long eventTime = millis() / 1000; 
 
-  dataFile = SD.open("log.csv", FILE_WRITE); //open the log file and write
+  dataFile = SD.open("/log.csv", FILE_WRITE); //open the log file and write
   dataFile.print(eventTime); //print the time of event
   dataFile.print(","); //comma separated
   dataFile.print(eventName); //print event
@@ -245,9 +245,9 @@ void setup() {
   }
 
   //starts a new csv file at startup
-  if(SD.exists("log.csv"))
+  if(SD.exists("/log.csv"))
   {
-    SD.remove("log.csv");
+    SD.remove("/log.csv");
   }
 
 
