@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <MFRC522.h>
+#include <SD.h>
 
 //Pins
 #define HELP_BUTTON 14
@@ -44,6 +45,13 @@ volatile unsigned long lastInterrupt = 0;
 // A Callback is a variable that holds a function (no inputs, returns nothing). [LAB 10]
 typedef void (*Callback)();
 Callback buttonHelpCallback;   // what button A does
+
+//SD [Lab 5]
+//pin
+const int chipSelect = 13;
+
+//SD file
+File logFile;
 
 //Functions
 
@@ -241,7 +249,7 @@ void loop()
   if ((statusByte & helpMask) && millis() - helpStart >= helpTime)
   {
     statusByte &= ~helpMask; //clear bit 2 [Lab 3]
-    Serial.println(Help cleared);
+    Serial.println("Help cleared");
   }
 
 
