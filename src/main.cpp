@@ -23,26 +23,6 @@ volatile unsigned long lastInterrupt = 0;
 typedef void (*Callback)();
 Callback buttonHelpCallback;   // what button A does
 
-//keep the system state in one 8-bit status byte 
-  //(bit 0 = occupied, bit 1 = too hot, bit 2 = help requested), 
-  //use masks to set, clear and test the bits, and 
-  //print the byte in binary over UART every time it changes [Lab 2]
-
-//[Lab 2]
-byte readStatusByte()
-{
-  byte value = 0x00;
-  //bit 0 = occupied: Green LED pin;
-  //value |= (!digitalRead(32)) << 0;
-
-  //bit 1 = too hot: BMP280 pin;
-  //value |= (!digitalRead(21)) << 1;
-
-  //bit 2 = help requested: Button pin;
-  value |= (!digitalRead(14)) << 2;
-
-  return value;
-}
 
 //[Lab 2]
 //Prints 8 bits
