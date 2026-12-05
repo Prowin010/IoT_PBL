@@ -1,6 +1,16 @@
 #include <Arduino.h>
 
+//Pins
 #define HELP_BUTTON 14
+
+
+
+//Status byte [Lab 2]
+//This variable to store 8 bit status byte
+byte statusByte = 0b00000000; 
+
+//This variable similar to lab 9 lastUID to store printed status byte. [Lab 9]
+byte lastStatusByte = 0b11111111; 
 
 //buttonHelpFlag: raised (true) by the ISR when button help is pressed. [LAB 10]
 volatile bool buttonHelpFlag = false;
@@ -34,14 +44,16 @@ byte readStatusByte()
   return value;
 }
 
-//[Lab 2]  
+//[Lab 2]
+//Prints 8 bits
+//for loop takes the byte value parameter and decrements count starting from MSB
 void printBinaryByte(byte value)
 {
   for(int i = 7; i >= 0; i--)
   {
-    Serial.print((value >> i) & 1);
+    Serial.print((value >> i) & 1); //shift by i and mask with 1 to get the bit value
   }
-
+  Serial.print();
 }
 
 //Event handler for help button [LAB 10]
@@ -59,7 +71,7 @@ void IRAM_ATTR helpbutton_ISR() {
   if (millis() - lastInterrupt > 200)
   {
     lastInterrupt = millis(); //remember when press happened
-    buttonHelpFlag = true; // raise the flag for loop(): true or false?
+    buttonHelpFlag = true; // raise the flag for loop():
   }
 }
 
