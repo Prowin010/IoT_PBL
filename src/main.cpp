@@ -3,14 +3,14 @@
 //Pins
 #define HELP_BUTTON 14
 
-
-
 //Status byte [Lab 2]
 //This variable to store 8 bit status byte
 byte statusByte = 0b00000000; 
-
 //This variable similar to lab 9 lastUID to store printed status byte. [Lab 9]
 byte lastStatusByte = 0b11111111; 
+byte helpMask = 0b00000100; //bit 2 = help requested
+byte tooHotMask = 0b00000010; //bit 1 = too hot
+byte occupiedMask = 0b00000001; //bit 0 = occupied
 
 //buttonHelpFlag: raised (true) by the ISR when button help is pressed. [LAB 10]
 volatile bool buttonHelpFlag = false;
