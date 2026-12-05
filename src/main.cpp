@@ -33,16 +33,20 @@ void printBinaryByte(byte value)
   {
     Serial.print((value >> i) & 1); //shift by i and mask with 1 to get the bit value
   }
-  Serial.print();
+  Serial.println();
 }
 
 //Event handler for help button [LAB 10]
+//Prints the "Help requested" message and sets the help bit in the status byte
 void onHelpButtonPressed()
 {
-  Serial.print("Help");   // print the text...
-  Serial.print("\n");
-  byte statusByte = readStatusByte();
-  printBinaryByte(statusByte);
+  //if the help bit is 0, set it to 1 and print the message
+  //if its not 1, print; if its not 0, 
+  if (!(statusByte & helpMask)) //& to check bit 2 if ON or OFF. 
+  {
+    statusByte |= helpMask; //set and store the help bit in statusByte. 
+    Serial.println("Help requested");
+  }
 }
 
 //[LAB 10]
