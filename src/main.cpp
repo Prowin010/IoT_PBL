@@ -302,11 +302,6 @@ void readTemperature()
   Serial.print("Temperature: ");          // print the new reading and the average (Lab 7)
   Serial.print(temperature);
   Serial.println(" C");
-  Serial.print("Average of ");
-  Serial.print(sampleCount);
-  Serial.print(": ");
-  Serial.print(averageTemperature, 1);
-  Serial.println(" C");
 }
 
 void readSetPoint() {                          // read the set point value from the potentiometer and turn it into a temperature set point (18 to 30 degree Celsius) (Lab 12)
