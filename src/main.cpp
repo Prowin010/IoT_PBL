@@ -22,7 +22,6 @@
 #define OLED_DC    16
 #define OLED_CS    17
 #define OLED_RST   4
-//#define SD_CS      13
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 
