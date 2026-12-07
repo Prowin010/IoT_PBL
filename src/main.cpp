@@ -10,6 +10,8 @@
 #define GREEN_LED 32 
 #define RED_LED 33
 
+const int chipSelect = 13;
+
 MFRC522 rfid(RFID_SS, RFID_RST); //Object [Lecture 7 RFID]
 String authorizedUIDs[] = {"D0 6E 91 5F"};
 int numAuthorized = 1; //shows how many authorized UIDs are in the array
@@ -45,10 +47,6 @@ volatile unsigned long lastInterrupt = 0;
 // A Callback is a variable that holds a function (no inputs, returns nothing). [LAB 10]
 typedef void (*Callback)();
 Callback buttonHelpCallback;   // what button A does
-
-//SD [Lab 5]
-//pin
-const int chipSelect = 13;
 
 //SD file
 File dataFile;
