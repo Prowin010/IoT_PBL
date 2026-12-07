@@ -22,7 +22,7 @@
 #define OLED_DC    16
 #define OLED_CS    17
 #define OLED_RST   4
-#define SD_CS      13
+//#define SD_CS      13
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 
@@ -392,8 +392,8 @@ void setup(){
   digitalWrite(OLED_CS, HIGH);            // OLED not selected
   pinMode(RFID_CS, OUTPUT);              // RFID chip select is an output
   digitalWrite(RFID_CS, HIGH);           // RFID not selected
-  pinMode(SD_CS, OUTPUT);               // SD card chip select is an output
-  digitalWrite(SD_CS, HIGH);            // SD card not selected
+  pinMode(chipSelect, OUTPUT);               // SD card chip select is an output
+  digitalWrite(chipSelect, HIGH);            // SD card not selected
 
   SPI.begin();                            // start SPI on GPIO 18 (SCK), 19 (MISO), 23 (MOSI) (Lab 9)
 
