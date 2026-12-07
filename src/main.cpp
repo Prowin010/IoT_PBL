@@ -97,7 +97,7 @@ const unsigned long DisplayUpdateInterval = 500;         // Updating the display
 //PWM for the fan
 const int PWM_FREQ = 5000;                         //PWM frequency for the fan  
 const int PWM_RES = 8;                             //PWM resolution for the fan (8 bits = 0-255)
-const int MIN_DUTY = 15;                            // minimum duty cycle for the fan to start spinning
+const int MIN_DUTY = 30;                            // minimum duty cycle for the fan to start spinning
 
 
 //Set point (temperature) and fan
@@ -365,6 +365,7 @@ void updateScreen()                           //OLED-from lab8
 }
 
 void handleDatapage() {
+  
   JsonDocument data;                          // create a JSON document to hold the data
 
   if ((statusByte & Occupied_mask) != 0) {    // check if the room is occupied (bit 0)
