@@ -12,7 +12,7 @@
 
 MFRC522 rfid(RFID_SS, RFID_RST); //Object [Lecture 7 RFID]
 String authorizedUIDs[] = {"D0 6E 91 5F"};
-int numAuthorized = 2; //shows how many authorized UIDs are in the array
+int numAuthorized = 1; //shows how many authorized UIDs are in the array
 
 //Indicator Timer [Lab 9 Part V]
 unsigned long indicatorStart = 0; //When the red LED turned on.
@@ -61,12 +61,12 @@ void logEvent(String eventName, String uid)
   //Time since the startup to log the time of event
   long eventTime = millis() / 1000; 
 
-  dataFile = SD.open("/log.csv", FILE_WRITE); //open the log file and write
+  dataFile = SD.open("/log.csv", FILE_APPEND); //open the log file and write
   dataFile.print(eventTime); //print the time of event
   dataFile.print(","); //comma separated
   dataFile.print(eventName); //print event
   dataFile.print(",");
-  dataFile.print(uid); //print uid 
+  dataFile.println(uid); //print uid 
   dataFile.close(); //save changes and close file
 
 }
@@ -221,6 +221,12 @@ void IRAM_ATTR helpbutton_ISR() {
 void setup() {
   Serial.begin(115200);
   
+  pinMode(chipSelect, OUTPUT);
+  digitalWrite(chipSelect, HIGH);   // SD not selected
+  pinMode(RFID_SS, OUTPUT);
+  digitalWrite(RFID_SS, HIGH);      // RFID not selected
+
+
   //start the bus and reader [Lecture 7 RFID] 
   SPI.begin(); 
   rfid.PCD_Init();
@@ -233,7 +239,6 @@ void setup() {
   pinMode(RED_LED, OUTPUT);
 
   //SD [Lab 5]
-  Serial.begin(115200);
   Serial.println("Initializing SD Card...");
   if(SD.begin(chipSelect)) //starts communication with the SD card
   {
@@ -251,7 +256,7 @@ void setup() {
   }
 
 
-  dataFile = SD.open("log.csv", FILE_WRITE); //opens file for writing
+  dataFile = SD.open("/log.csv", FILE_WRITE); //opens file for writing
   dataFile.println("Time,Event,UID"); 
   dataFile.close();//saves changes and closes file
 
