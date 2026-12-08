@@ -27,8 +27,14 @@
 
 
 MFRC522 rfid(RFID_CS, RFID_RST); //Object [11]
-String authorizedUIDs[] = {"D0 6E 91 5F","53 4E 11 56"};
+String authorizedUIDs[10] = {"D0 6E 91 5F","53 4E 11 56"}; //placed a fix amount, if bracket empty, it can only carry as many as its written 
 int numAuthorized = 2; //shows how many authorized UIDs are in the array
+
+//master card [7]
+String masterUID[] = {"FC E7 2C 06"," EA E0 2D 06"};
+int masterAuthorizes = 2; //max allowed of master cards 
+
+
 
 //Indicator Timer [7]
 unsigned long indicatorStart = 0; //When the red LED turned on.
