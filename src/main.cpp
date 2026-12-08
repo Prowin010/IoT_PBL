@@ -27,8 +27,14 @@
 
 
 MFRC522 rfid(RFID_CS, RFID_RST); //Object [11]
-String authorizedUIDs[] = {"D0 6E 91 5F","53 4E 11 56"};
+String authorizedUIDs[10] = {"D0 6E 91 5F","53 4E 11 56"}; //placed a fix amount, if bracket empty, it can only carry as many as its written 
 int numAuthorized = 2; //shows how many authorized UIDs are in the array
+
+//master card [7]
+String masterUID1 = "FC E7 2C 06";
+String masterUID2 = "EA E0 2D 06";
+bool managementMode =  false; //keep the management fals euntil master card tapped
+
 
 //Indicator Timer [7]
 unsigned long indicatorStart = 0; //When the red LED turned on.
@@ -208,6 +214,26 @@ void onTimerExpired()
   Serial.println("Ready");
 }
 
+//function to remove card if alreaduy in the list or add card if new uid [7] 
+void managedMode(String uid)
+{
+  for(int i = 0; i < numAuthorized; i++) //loop through each card presently in the array 
+  {
+    if(uid == authorizedUIDs[i]) //if the currently scanned card has a match in the array
+    {
+      authorizedUIDs[i] = authorizedUIDs[numAuthorized -1]; //make this card the last uid in the array
+      numAuthorized = numAuthorized - 1; //this is the part that removes the last uid in the array
+      Serial.println("Card removed");
+      managementMode = false; //stop management mode
+      return;
+    }
+  }
+  authorizedUIDs[numAuthorized] = uid; //if not found then add the uid to the array
+  numAuthorized = numAuthorized + 1; //this line adds the card to authorized list
+  Serial.println("Card added");
+  managementMode = false; //stop management
+}
+
 //[lab 9]
 void onCardScanned(String uid)
 {
@@ -226,13 +252,23 @@ void onCardScanned(String uid)
   Serial.print("Card UID: ");
   Serial.println(uid);
 
-  if (isAuthorized(uid) == true)
+
+  if (uid == masterUID1 || uid == masterUID2) //first loop will activate management mode if any of the master cards are scanned
   {
-    onAccessGranted(uid);
+    managementMode = true;
+  }
+  else if(managementMode == true) //next loop will call hte function to add or remove card
+  {
+    managedMode(uid);
+  }
+  else if (isAuthorized(uid) == true)//otherwise if just the card is scanned and management mode if OFF then regular access allow ro deny
+
+  {
+    onAccessGranted(uid);//regular access card 
   }
   else
   {
-    onAccessDenied();
+    onAccessDenied();//deny function if uid not in array
   }
 }
 
