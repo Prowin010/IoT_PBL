@@ -33,7 +33,6 @@ int numAuthorized = 2; //shows how many authorized UIDs are in the array
 //master card [7]
 String masterUID1 = "FC E7 2C 06";
 String masterUID2 = "EA E0 2D 06";
-int masterAuthorizes = 2; //max allowed of master cards 
 bool managementMode =  false; //keep the management fals euntil master card tapped
 
 
