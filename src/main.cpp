@@ -26,22 +26,22 @@
 #define SCREEN_HEIGHT 64
 
 
-MFRC522 rfid(RFID_CS, RFID_RST); //Object [Lecture 7 RFID]
+MFRC522 rfid(RFID_CS, RFID_RST); //Object [11]
 String authorizedUIDs[] = {"D0 6E 91 5F","53 4E 11 56"};
 int numAuthorized = 2; //shows how many authorized UIDs are in the array
 
-//Indicator Timer [Lab 9 Part V]
+//Indicator Timer [7]
 unsigned long indicatorStart = 0; //When the red LED turned on.
 unsigned long indicatorTime = 0; //How long it should stay on. 
 bool  indicatorOn = false; //is the timer running right now. 
 
-String lastUID = ""; //last UID read from the card. [Lab 9]
+String lastUID = ""; //last UID read from the card. [7]
 unsigned long lastScanTime = 0; 
 
-//Status byte [Lab 2]
+//Status byte [1]
 //This variable to store 8 bit status byte
 byte statusByte = 0b00000000; 
-//This variable similar to lab 9 lastUID to store printed status byte. [Lab 9]
+//This variable similar to lab 9 lastUID to store printed status byte. [7]
 byte lastStatusByte = 0b11111111; 
 byte helpMask = 0b00000100; //bit 2 = help requested
 byte TooHot_mask = 0b00000010; //bit 1 = too hot
@@ -51,17 +51,17 @@ byte Occupied_mask = 0b00000001; //bit 0 = occupied
 unsigned long helpStart = 0; //initialize
 unsigned long helpTime = 10000; //10 seconds.
 
-//buttonHelpFlag: raised (true) by the ISR when button help is pressed. [LAB 10]
+//buttonHelpFlag: raised (true) by the ISR when button help is pressed. [8]
 volatile bool buttonHelpFlag = false;
 
 //the time of last accepted press [Lab 10]
 volatile unsigned long lastInterrupt = 0;
 
-// A Callback is a variable that holds a function (no inputs, returns nothing). [LAB 10]
+// A Callback is a variable that holds a function (no inputs, returns nothing). [8]
 typedef void (*Callback)();
 Callback buttonHelpCallback;   // what button A does
 
-//SD [Lab 5]
+//SD [3]
 //pin
 const int chipSelect = 13;
 
@@ -78,9 +78,9 @@ Adafruit_SSD1306 display(          // OLED on the shared hardware SPI bus
 );    
 
 Adafruit_BMP280 bmp;                           // initialises the BMP280 sensor
-float temperature;                             // initialises the temperature variable (lab7)
+float temperature;                             // initialises the temperature variable [5]
 
-//temperature reading (inspired from lab11)
+//temperature reading [9]
 const int NUM_SAMPLES = 10;                            // number of readings to average
 float samples[NUM_SAMPLES];                           // array to store the readings
 int readIndex = 0;                                      // index of the current reading
@@ -104,14 +104,14 @@ float setPoint = 0;                                     // set point for the fan
 int fanDuty = 0;                                           // PWM duty cycle for the fan (0-255)
 int fanLevel = 0;                                         // fan level in percentage (0-100%)
 
-//wifi and web server (lab 7)
+//wifi and web server [5]
 const char* ssid = "StudyRoom__";                          // WiFi SSID
 const char* password = "123456789";                   // WiFi password
 WebServer server(80);                                 // create a web server on port 80
 
 //Functions
 
-//SD card, function to take the event and append to the file [Lab 5]
+//SD card, function to take the event and append to the file [3]
 void logEvent(String eventName, String uid)
 {
   //Time since the startup to log the time of event
@@ -127,7 +127,7 @@ void logEvent(String eventName, String uid)
 
 }
 
-// getUID() turns the card's UID bytes into text, for example "4A 1F 9C 02" [Lab 9]
+// getUID() turns the card's UID bytes into text, for example "4A 1F 9C 02" [7]
 String getUID()
 {
   String uid = "";
@@ -147,7 +147,7 @@ String getUID()
   return uid;
 }
 
-//Match the uid to the array and return true or false. [Lab 9]
+//Match the uid to the array and return true or false. [7]
 bool isAuthorized(String uid)
 {
   for (int i = 0; i < numAuthorized; i++)
@@ -168,7 +168,7 @@ void startIndicatorTimer(unsigned long duration)
   indicatorOn = true;
 }
 
-//print and turn on green led and set statusByte. [lab 9] event handler for authorized cards.
+//print and turn on green led and set statusByte. [7] event handler for authorized cards.
 void onAccessGranted(String uid)
 {
   Serial.println("ACCESS GRANTED");
@@ -192,7 +192,7 @@ void onAccessGranted(String uid)
   }
 }
 
-//Access denied [Lab 9]
+//Access denied [7]
 void onAccessDenied()
 {
   Serial.println("ACCESS DENIED");
@@ -200,7 +200,7 @@ void onAccessDenied()
   startIndicatorTimer(1000);
 }
 
-//stop timer and turn off red LED. [Lab 9]
+//stop timer and turn off red LED. [7]
 void onTimerExpired()
 {
   digitalWrite(RED_LED, LOW);
@@ -236,7 +236,7 @@ void onCardScanned(String uid)
   }
 }
 
-//[Lab 2]
+//[1]
 //Prints 8 bits
 //for loop takes the byte value parameter and decrements count starting from MSB
 void printBinaryByte(byte value)
@@ -248,7 +248,7 @@ void printBinaryByte(byte value)
   Serial.println();
 }
 
-//Event handler for help button [LAB 10]
+//Event handler for help button [8]
 //Prints the "Help requested" message and sets the help bit in the status byte
 void onHelpButtonPressed()
 {
@@ -265,7 +265,7 @@ void onHelpButtonPressed()
 
 //[LAB 10]
 void IRAM_ATTR helpbutton_ISR() {
-  //Ignore presses les than 200 ms apart (debounce inside the ISR) [Lab 10]
+  //Ignore presses les than 200 ms apart (debounce inside the ISR) [8]
   if (millis() - lastInterrupt > 200)
   {
     lastInterrupt = millis(); //remember when press happened
@@ -274,7 +274,7 @@ void IRAM_ATTR helpbutton_ISR() {
 }
 
 
-float getAverageTemperature() {                         //average temperature of the stored values (lab 11)
+float getAverageTemperature() {                         //average temperature of the stored values [9]
   float sum = 0;
   for (int i = 0; i < sampleCount; i++) {               //only the readings stored so far
     sum += samples[i];
@@ -284,7 +284,7 @@ float getAverageTemperature() {                         //average temperature of
 
 void readTemperature()
 {
-  temperature = bmp.readTemperature(); // read the temperature in °C (from lab7) (read the average in serial print -inspired from lab11)
+  temperature = bmp.readTemperature(); // read the temperature in °C [5] (read the average in serial print -inspired from lab11)
   samples[readIndex] = temperature;     // stores the value at the current position in the array
   readIndex++;                          // moves to the next position
   if (readIndex >= NUM_SAMPLES)         // if we passed the last position (9)
@@ -292,25 +292,25 @@ void readTemperature()
     readIndex = 0;                      // go back to the start: the oldest reading gets replaced
   }
 
-  if (sampleCount < NUM_SAMPLES)          // The sample count isnt full yet, so we can increment it (Lab 11)
+  if (sampleCount < NUM_SAMPLES)          // The sample count isnt full yet, so we can increment it [9]
   {
     sampleCount++;                        // count one more stored reading
   }
   averageTemperature = getAverageTemperature();             // calculate the new average
 
-  Serial.print("Temperature: ");          // print the new reading and the average (Lab 7)
-  Serial.print(temperature);
-  Serial.println(" C");
+  //Serial.print("Temperature: ");          // print the new reading and the average [5]
+  //Serial.print(temperature);
+  //Serial.println(" C");
 }
 
-void readSetPoint() {                          // read the set point value from the potentiometer and turn it into a temperature set point (18 to 30 degree Celsius) (Lab 12)
+void readSetPoint() {                          // read the set point value from the potentiometer and turn it into a temperature set point (18 to 30 degree Celsius) [10]
   int potValue = analogRead(POT_PIN);      // read the potentiometer value (0-4095)
   int setpointValue = map(potValue, 0, 4095, 36, 60); // map the potentiometer value (0-4095) to a temperature range (36-60)
   setPoint = setpointValue / 2.0;           // divide by 2 to get the temperature in degree Celsius (18-30)
 
 }
 
-void updateHot() {                              // check if the average temperature is higher than the set point and update the status byte (masks-or,and,not --> lab 2 and 3)
+void updateHot() {                              // check if the average temperature is higher than the set point and update the status byte (masks-or,and,not --> [1][2]
   if (averageTemperature > setPoint) {          // if the average temperature is higher than the set point, set bit 1
     statusByte = statusByte | TooHot_mask;              // set the too hot bit to 1
   } else if (averageTemperature < setPoint - 0.5) {          // if the temp is at least 0.5 degree lower than the set point, clear bit 1)
@@ -319,19 +319,19 @@ void updateHot() {                              // check if the average temperat
 }
 
 void updateFan() {                                  //fans runs when it is occupied and the average temperature is higher than the set point
-  if ((statusByte & Occupied_mask) != 0 && averageTemperature > setPoint) { //occupied and warmer than set point --> turn on the fan (lab 2 and 3)
-    int tempdiff = (averageTemperature - setPoint) * 10;    // calculate the temperature difference in tenths of a degree of the average temperature and the set point (lab12)
-    fanDuty = map(tempdiff, 0, 50, MIN_DUTY, 255);          // map the temperature difference (0-5 degree Celsius) to a PWM duty cycle (15-255) (lab12)
+  if ((statusByte & Occupied_mask) != 0 && averageTemperature > setPoint) { //occupied and warmer than set point --> turn on the fan [1][2]
+    int tempdiff = (averageTemperature - setPoint) * 10;    // calculate the temperature difference in tenths of a degree of the average temperature and the set point [10]
+    fanDuty = map(tempdiff, 0, 50, MIN_DUTY, 255);          // map the temperature difference (0-5 degree Celsius) to a PWM duty cycle (15-255) [10]
     if (fanDuty > 255) fanDuty = 255;                 // limit the duty cycle to 255
   }
   else {
     fanDuty = 0;                    // room is not occupied or not warmer then the set point
   }
-  ledcWrite(FAN_PIN, fanDuty); // set the PWM duty cycle for the fan (lab12)
+  ledcWrite(FAN_PIN, fanDuty); // set the PWM duty cycle for the fan [10]
   fanLevel = fanDuty * 100 / 255; // calculate the fan level (duty) in percentage (0-100%)
 }
 
-void updateScreen()                           //OLED-from lab8
+void updateScreen()                           //OLED-from [6]
 {
   display.clearDisplay();                     // erase everything
   display.setTextSize(1);                     // small text
@@ -339,11 +339,11 @@ void updateScreen()                           //OLED-from lab8
 
   display.setCursor(0, 0);                    // top-left corner
   display.println("Study Room Station");      // title
-  display.drawLine(0, 10, 127, 10, SSD1306_WHITE); // line under the title (Lab 8, Part V)
+  display.drawLine(0, 10, 127, 10, SSD1306_WHITE); // line under the title [6]
 
   display.setCursor(0, 16);                   // move below the line
   display.print("Room: ");
-  if ((statusByte & Occupied_mask) != 0) {    // check if the room is occupied (bit 0) (Lab 2 and 3)
+  if ((statusByte & Occupied_mask) != 0) {    // check if the room is occupied (bit 0) [1][2]
     display.println("Occupied");
   } else {
     display.println("Free");
@@ -360,7 +360,7 @@ void updateScreen()                           //OLED-from lab8
   display.print(fanLevel);                       // fan level in percentage
   display.println("%");
 
-  display.display();                          // show everything on the screen (Lab 8)
+  display.display();                          // show everything on the screen [6]
 }
 
 void handleDatapage() {
@@ -397,7 +397,7 @@ void setup(){
 
   SPI.begin();                            // start SPI on GPIO 18 (SCK), 19 (MISO), 23 (MOSI) (Lab 9)
 
-  // OLED code (Lab 8)
+  // OLED code [6]
   display.begin(SSD1306_SWITCHCAPVCC);    // start the OLED
   display.clearDisplay();                 // erase the screen
   display.setTextSize(1);                 // small text
@@ -407,7 +407,7 @@ void setup(){
 
   Wire.begin();                               // starts the I2C communication
 
-  if (bmp.begin(0x76)) {                      // (lab7) starts to communicate with the BMP280 sensor at address 0x76_low
+  if (bmp.begin(0x76)) {                      // [5] starts to communicate with the BMP280 sensor at address 0x76_low
     Serial.println("BMP280 Found at 0x76");  
   } else if (bmp.begin(0x77)) {               // check if the BMP280 sensor is connected at address 0x77_high
     Serial.println("BMP280 Found at 0x77");   
@@ -415,28 +415,28 @@ void setup(){
     Serial.println("BMP280  Not Found");
   }
 
-  //ADC settings (Lab 12)
-  analogReadResolution(12);                   // 12-bit resolution (0-4095) (Lab 12)
-  analogSetAttenuation(ADC_11db);              // measure the full 0 to 3.3V range (Lab 12) 
+  //ADC settings [10]
+  analogReadResolution(12);                   // 12-bit resolution (0-4095) [10]
+  analogSetAttenuation(ADC_11db);              // measure the full 0 to 3.3V range [10] 
 
-  // PWM settings (Lab 12)
-  ledcAttach(FAN_PIN, PWM_FREQ, PWM_RES);   // sets the PWM channel for the fan (Lab 12)
-  ledcWrite(FAN_PIN, 0);                    // start with the fan off (Lab 12)
+  // PWM settings [10]
+  ledcAttach(FAN_PIN, PWM_FREQ, PWM_RES);   // sets the PWM channel for the fan [10]
+  ledcWrite(FAN_PIN, 0);                    // start with the fan off [10]
 
-  //Wifi(lab 7)
+  //Wifi[5]
   WiFi.softAP(ssid, password);                 // creates the WiFi access point with the SSID and password
   Serial.print("IP address: ");               // print the IP address of the ESP32
   Serial.println(WiFi.softAPIP());            // print the IP address of the ESP32
-  //web server to function (lab 7)
+  //web server to function [5]
   server.on("/data", handleDatapage);         // when /data is opened, the handleDatapage function is called
   server.begin();                             // start the web server (listens to the requests on the port 80)
   Serial.println("Web server started");
 
   readTemperature();
-  lastTempRead = millis();                // start the 2 s timer now (Lab 10)
+  lastTempRead = millis();                // start the 2 s timer now [8]
   
   //Sam 
-  //start the bus and reader [Lecture 7 RFID] 
+  //start the bus and reader [11]
   rfid.PCD_Init();
   delay(10);
   rfid.PCD_DumpVersionToSerial(); //prints firmware version
@@ -446,7 +446,7 @@ void setup(){
   pinMode(GREEN_LED, OUTPUT);
   pinMode(RED_LED, OUTPUT);
 
-  //SD [Lab 5]
+  //SD [3]
   Serial.println("Initializing SD Card...");
   if(SD.begin(chipSelect)) //starts communication with the SD card
   {
@@ -467,7 +467,7 @@ void setup(){
   dataFile.println("Time,Event,UID"); 
   dataFile.close();//saves changes and closes file
 
-  //button needs to be input pullup because it is connected to ground when pressed. [LAB 10]
+  //button needs to be input pullup because it is connected to ground when pressed. [8]
   pinMode(HELP_BUTTON, INPUT_PULLUP);
 
   //Interrupt [8]
@@ -475,7 +475,7 @@ void setup(){
     digitalPinToInterrupt(HELP_BUTTON), 
     helpbutton_ISR, FALLING);
 
-  // Callbacks [LAB 10]
+  // Callbacks [8]
   // Under // Callbacks: choose which function each event calls.
   // No brackets 
   buttonHelpCallback = onHelpButtonPressed;  
@@ -483,8 +483,8 @@ void setup(){
 
 
 void loop(){
-  server.handleClient();                      // handle the web server requests (lab 7)
-  if (millis() - lastTempRead >= TempReadInterval)    // Timer that reads the BMP280 every 2 s (Lab 10)
+  server.handleClient();                      // handle the web server requests [5]
+  if (millis() - lastTempRead >= TempReadInterval)    // Timer that reads the BMP280 every 2 s [8]
   {
     lastTempRead = millis();              // remember when this reading happened
     readTemperature();                    // read and update the average
@@ -500,7 +500,7 @@ void loop(){
     updateScreen();                       // redraw the OLED
   }
 
-  //card detection [Lecture 7 RFID][Lab 9]
+  //card detection [7][11]]
   //true if card is near reader, Reads UID and gives true if it worked.
   if (rfid.PICC_IsNewCardPresent() == true && rfid.PICC_ReadCardSerial() == true)
   {
@@ -510,7 +510,7 @@ void loop(){
     rfid.PCD_StopCrypto1(); //Ends the authenticated session
   } 
 
-  //Timer for red LED [Lab 9]
+  //Timer for red LED [7]
   if (indicatorOn == true && millis() - indicatorStart >= indicatorTime)
   {
     onTimerExpired();
@@ -520,11 +520,11 @@ void loop(){
   //if help true and millis - when help started is greater than 10 sec, clear
   if ((statusByte & helpMask) && millis() - helpStart >= helpTime)
   {
-    statusByte &= ~helpMask; //clear bit 2 [Lab 3]
+    statusByte &= ~helpMask; //clear bit 2 [2]
     Serial.println("Help cleared");
   }
 
-  // Button Help (interrupt) [LAB 10]
+  // Button Help (interrupt) [8]
   // Flag pattern: did the ISR raise the flag?
   if (buttonHelpFlag == true)
   {
